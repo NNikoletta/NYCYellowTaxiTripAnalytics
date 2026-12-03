@@ -105,13 +105,13 @@ the following:
 | cbd_congestion_fee   | 0          |
 
 The null count data reveals quite a number of important observations. A total of five attributes have the same
-number of null cells. This means this data was never recorded or reported and so can and this project will be 
+number of null cells. This means this data was never recorded or reported and so it can and in this project will be 
 handled as missing/incomplete data. When creating the staging tables, the null cells will be flagged as
-'incomplete_record'. To determine which attributed require a not null constraint, it is crucial to understand
+'incomplete_record'. To determine which attributes require a not null constraint, it is crucial to understand
 the data. While certain columns don't have any null records right now, they might have some the next month
 (this project only focuses on data collected in January 2025, however, more data is available online).
 
-Based on the data, attributed that cannot be null are the following: VendorID, tpep_pickup_datetime, tpep_dropoff_datetime,
+Based on the data, attributes that cannot be null are the following: VendorID, tpep_pickup_datetime, tpep_dropoff_datetime,
 trip_distance, PULocationID, DOLocationID, payment_type, fare_amount, total_amount. Without this information
 the trip data cannot be valid.
 
@@ -125,6 +125,28 @@ the trip data cannot be valid.
 | service_zone   | 0          |
 
 As expected due to the nature of the data stored in this table, it should not contain any null cells.
+
+### Possible primary keys
+A primary key cannot have duplicate values or null cells, in the previous query the latter have already been checked.
+In this part the focus will be on finding the primary key of the tables.
+
+* **Trip data:**
+
+The trip data does not seem to have a conventional ID attribute. While reviewing the data, one can see that even a composite
+key may not suffice as a unique identifier. That is why the profiling of this table will continue and an index may be created in
+the future if there is a need for a unique identifier for every row.
+
+* **Lookup data:**
+
+Based on the nature of the attributes in this table, the most likely primary key is the LocationID column. It does not
+contain any null cells, and now will be checked for duplicate values.
+
+| number_of_rows | number_of_unique_ids |
+|----------------|----------------------|
+| 265            | 265                  |
+
+There are no duplicate cells and based on other columns it is safe to assume that a composite key is not needed.
+When creating the staging tables, the LocationID will be used as the primary key for the lookup table.
 
 ### Data anomalies
 
@@ -162,3 +184,13 @@ will be kept in the main table for now, however, their presence needs to be take
 future calculations. This query does not prove that every negative charge that does not have a disputed label
 has a positive entry to "balance it". This needs to be checked separately and if there are any records with negative charges
 that do not have a clear refund tie or label, they can be treated as anomalies.
+
+* **Lookup data:**
+
+The lookup data is small enough for manual profiling. There are no duplicate rows due to the distinct ID which was
+established in an earlier profiling, and it does not contain any columns that might need to have constraints due to the
+nature of the data.
+
+#### Profiling negative amounts in the trips data
+
+The first check 

@@ -61,6 +61,14 @@ UNPIVOT(
 );
 
 ---------------------------------------------------
+---DUPLICATES IN LOOKUP TABLE LOCATIONID ATTRIBUTE
+---------------------------------------------------
+SELECT
+    COUNT(*) AS number_of_rows,
+    COUNT(DISTINCT(LocationID)) AS number_of_unique_ids
+FROM raw.lookup;
+
+---------------------------------------------------
 ---ANOMALIES
 ---------------------------------------------------
 SELECT
@@ -108,3 +116,32 @@ SELECT
     COUNT(*)
 FROM raw.trips
 WHERE total_amount < 0 AND payment_type == 1;
+
+---------------------------------------------------
+---PROFILING NEGATIVE AMOUNTS IN TRIPS DATA
+---------------------------------------------------
+SELECT
+    "number_of_duplicate_rows" AS check_name,
+    result
+FROM (SELECT
+        COUNT(*) - COUNT(DISTINCT *) as result
+      FROM raw.trips);
+
+
+    SELECT
+        VendorID,
+        tpep_pickup_datetime,
+        tpep_dropoff_datetime,
+        PULocationID,
+        DOLocationID,
+        ABS(CAST(total_amount AS DECIMAL(18, 2))) AS total_amount,
+        COUNT_IF(total_amount < 0) AS negative_count,
+        COUNT_IF(total_amount > 0) AS positive_count
+    FROM raw.trips
+    GROUP BY
+        VendorID,
+        tpep_pickup_datetime,
+        tpep_dropoff_datetime,
+        PULocationID,
+        DOLocationID,
+        ABS(CAST(total_amount AS DECIMAL(18, 2)));

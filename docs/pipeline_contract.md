@@ -24,9 +24,11 @@ The following rules apply throughout this project:
     - Zone demand: trip counts by pickup zone and hour
     - Trip summaries: average duration, distance, and fare by pickup zone
 7. Before analysis, the data needs to be profiled and any anomalies must be flagged and treated in the following manner:
-    - Data falling outside of constraints of the month of January must be excluded.
+    - Data falling outside of constraints of the month of January must be quarantined.
     - Records with a drop-off time before pick-up time must be quarantined.
     - Zero length trips must be quarantined.
     - Trips over 24h must be quarantined.
     - The charge amounts need to be profiled, any negative charges need to be further analyzed and "treated".
+      * If a negative payment row has a positive counterpart that balances it out, the records may remain. However, they need to be paired to
+      ensure the double record of the same trip is treated as one when creating analytic insights.
 

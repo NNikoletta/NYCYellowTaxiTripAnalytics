@@ -42,5 +42,5 @@ def main(argv: Sequence[str] | None = None) -> None:
         else:
             logger.info("Please choose a mode.")
     except Exception:
-        logger.exception("Pipeline failed unexpectedly")
+        logger.exception("Pipeline failed unexpectedly.")
         raise
