@@ -34,8 +34,14 @@ The following rules apply throughout this project:
       ensure the double record of the same trip is treated as one when creating analytic insights.
       * Candidate pairs must be analyzed further to ensure they are a perfect match to their counterpart, meaning every 
       monetary component has the opposite sign.
+      * When a candidate pair is established, the positive counterpart only may be used in metrics like average fares and 
+      trip counts. When calculating total revenue, the pair needs to be used as one, meaning it will contribute to the count
+      as one trip with a total of 0 payment. These records cannot be excluded or quarantined due to the nature of the data.
+      Since the trip truly happened, regardless of later being refunded, it shows live data of fares and trips.
       * Negative payments must be treated as possible adjustments/refunds, and they may only remain in the main data pull
       if they have an exact positive counterpart or flagged as "Dispute".
+      * If a negative trip is marked as with "Dispute" it will be retained, but will be excluded from the trip counts
+      and average fares metrics since they will distort the measurements.
       * The negative payment records that do not adhere to the rules set out above must be quarantined and treated as
       negative records with unresolved explanations.
 

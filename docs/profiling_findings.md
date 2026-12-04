@@ -219,9 +219,9 @@ data dictionary, there is a separate flag for disputes. To ensure that these ref
 attribute that doesn't have to match is this specific column. 
 
 Out of 63,037 negative charge entries only 28,326 potential candidate pairs can be established. However, the remaining 34,711
-entries cannot be excluded from the analytics, since these may be refunds from trips that happened before the month we are
-focusing on. These records may be a valid part of the data and may be a part of the analytics, however, they must be first treated
-as unmatched negative amounts with unresolved explanations.
+entries must be preserved in quarantine and excluded from the main metrics pending investigation.
+They may be refunds from trips that happened before the month we are focusing on and may be a valid part of the data, 
+however, they must be first treated as unmatched negative amounts with unresolved explanations.
 
 The established pairs need to be treated as one. When creating the analytic insights it is also important to remember the presence of the refunds.
 When calculating metrics, they cannot be treated as physical trips that happened during the month. The 28,326 potential pairs
