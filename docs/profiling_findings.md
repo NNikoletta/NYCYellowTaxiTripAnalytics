@@ -230,3 +230,5 @@ have to be treated as candidate pairs until the complete match is established.
 It is important to note, that in this query ABS() is used to find candidate pairs. This does not guarantee that
 the monetary values of the pairs have opposite signs. To ensure the pairs adhere to the rules set out in the pipeline 
 contract, these pairs need to be analyzed further.
+
+#### Finding data with "Dispute" label in the unmatched negative total amount entries

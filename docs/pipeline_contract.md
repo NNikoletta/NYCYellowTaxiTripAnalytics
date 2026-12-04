@@ -1,6 +1,6 @@
 # NYC Yellow Taxi Trip Analytics: Pipeline contract
 
-**Status:** Draft - 0.2
+**Status:** Final
 
 **Project name:** NYC Yellow Taxi Trip Analytics
 
@@ -37,11 +37,11 @@ The following rules apply throughout this project:
       * When a one-to-one pair passes all matching checks, the positive counterpart only may be used in metrics like average fares and 
       trip counts. When calculating net recorded total amount, the pair needs to be used as one, meaning it will contribute to the count
       as one trip with a total of 0 payment. Matched records remain eligible only if they pass the other quality rules.
-      Since the trip truly happened, regardless of later being refunded, it shows live data of fares and trips.
       * Negative payments must be treated as possible adjustments/refunds, and they may only remain in the main data pull
       if they have an exact positive counterpart or flagged as "Dispute".
       * If a negative trip is marked as with "Dispute" it will be retained, but will be excluded from the trip counts
-      and average fares metrics since they will distort the measurements.
+      and average fares metrics since they will distort the measurements. However, they will be included in the net recorded 
+      total amount.
       * The negative payment records that do not adhere to the rules set out above must be quarantined and treated as
       negative records with unresolved explanations.
 
