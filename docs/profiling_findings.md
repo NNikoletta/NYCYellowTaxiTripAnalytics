@@ -193,4 +193,31 @@ nature of the data.
 
 #### Profiling negative amounts in the trips data
 
-The first check 
+| check_name                          | result |
+|-------------------------------------|--------|
+| potential_pairs_no_duplicates       | 28326  |
+| negative_total_amount_no_duplicates | 63037  |
+| number_of_duplicates                | 0      |
+
+The first check I want to focus on is the number of duplicate rows (3rd row in the table above). As one can see, there are 0.
+The entries may get duplicated while retrying a data upload from the taxi, when merging pipelines,
+when re-uploading data. Fortunately, there are no duplicates in this work, but if there were any they would
+have to be quarantined. The reason behind this is the inability to 
+determine whether two duplicate rows are a genuine coincidence of two trips being exactly the same, or there being
+a data upload issue. Based on the records, it is more likely that the duplicates may be created during the data handling process.
+While quarantining the same rows carry the limitation of excluding certain trips that might be genuine coincidences, the 
+exclusion of these brings forward a smaller effect on the analytics, than the option of having duplicate entries. However, 
+this is not an issue that one has to focus on when handling the data from January 2025.
+
+The next two checks examine the rows with negative total amounts. For a strict examination
+when looking for payment-refund pairs, an exact match needed to be established. The only exception is the payment type attribute.
+For an exact pair to be found, every attribute needs to be the same, with any charge values being each others
+reverse versions. Normally, the payment type for a refund is the same as the original payment type, however, based on the 
+data dictionary, there is a separate flag for refunds. To ensure that these refunds find their pairs if they exist, the only
+attribute that doesn't have to match is this specific column. 
+
+Out of 63,037 negative charge entries only 28,326 potential pairs can be established. However, the remaining 34,711
+entries cannot be excluded from the analytics, since these may be refunds from trips that happened before the month we are
+focusing on. These records are a valid part of the data and are part of the analytics. The established pairs need to
+be treated as one. When creating the analytic insights it is also important to remember the presence of the refunds.
+When calculating metrics, they cannot be treated as physical trips that happened during the month.

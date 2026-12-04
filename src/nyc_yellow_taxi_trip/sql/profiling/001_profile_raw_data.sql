@@ -120,28 +120,66 @@ WHERE total_amount < 0 AND payment_type == 1;
 ---------------------------------------------------
 ---PROFILING NEGATIVE AMOUNTS IN TRIPS DATA
 ---------------------------------------------------
-SELECT
-    "number_of_duplicate_rows" AS check_name,
-    result
-FROM (SELECT
-        COUNT(*) - COUNT(DISTINCT *) as result
-      FROM raw.trips);
-
-
+WITH grouped_records AS (
     SELECT
         VendorID,
         tpep_pickup_datetime,
         tpep_dropoff_datetime,
+        passenger_count,
+        trip_distance,
+        RatecodeID,
+        store_and_fwd_flag,
         PULocationID,
         DOLocationID,
+        ABS(CAST(fare_amount AS DECIMAL(18, 2))) AS fare_amount,
+        ABS(CAST(extra AS DECIMAL(18, 2))) AS extra,
+        ABS(CAST(mta_tax AS DECIMAL(18, 2))) AS mta_tax,
+        ABS(CAST(tip_amount AS DECIMAL(18, 2))) AS tip_amount,
+        ABS(CAST(tolls_amount AS DECIMAL(18, 2))) AS tolls_amount,
+        ABS(CAST(improvement_surcharge AS DECIMAL(18, 2))) AS improvement_surcharge,
         ABS(CAST(total_amount AS DECIMAL(18, 2))) AS total_amount,
+        ABS(CAST(congestion_surcharge AS DECIMAL(18, 2))) AS congestion_surcharge,
+        ABS(CAST(Airport_fee AS DECIMAL(18, 2))) AS Airport_fee,
+        ABS(CAST(cbd_congestion_fee AS DECIMAL(18, 2))) AS cbd_congestion_fee,
         COUNT_IF(total_amount < 0) AS negative_count,
         COUNT_IF(total_amount > 0) AS positive_count
-    FROM raw.trips
+    FROM (SELECT DISTINCT * FROM raw.trips)
     GROUP BY
         VendorID,
         tpep_pickup_datetime,
         tpep_dropoff_datetime,
+        passenger_count,
+        trip_distance,
+        RatecodeID,
+        store_and_fwd_flag,
         PULocationID,
         DOLocationID,
-        ABS(CAST(total_amount AS DECIMAL(18, 2)));
+        ABS(CAST(fare_amount AS DECIMAL(18, 2))),
+        ABS(CAST(extra AS DECIMAL(18, 2))),
+        ABS(CAST(mta_tax AS DECIMAL(18, 2))),
+        ABS(CAST(tip_amount AS DECIMAL(18, 2))),
+        ABS(CAST(tolls_amount AS DECIMAL(18, 2))),
+        ABS(CAST(improvement_surcharge AS DECIMAL(18, 2))),
+        ABS(CAST(total_amount AS DECIMAL(18, 2))),
+        ABS(CAST(congestion_surcharge AS DECIMAL(18, 2))),
+        ABS(CAST(Airport_fee AS DECIMAL(18, 2))),
+        ABS(CAST(cbd_congestion_fee AS DECIMAL(18, 2)))
+)
+SELECT
+    "potential_pairs_no_duplicates" as check_name,
+    SUM(LEAST(negative_count, positive_count)) as result
+FROM grouped_records
+
+UNION ALL
+
+SELECT
+    "negative_total_amount_no_duplicates",
+    COUNT(*)
+FROM (SELECT DISTINCT * FROM raw.trips)
+WHERE total_amount < 0
+
+UNION ALL
+
+SELECT
+    'number_of_duplicate_rows',
+    (SELECT COUNT(*) FROM raw.trips) - (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM raw.trips) AS unique_trips);
