@@ -22,7 +22,7 @@ The following rules apply throughout this project:
 6. The analytical outputs must be the following:
     - Hourly demand: trip counts by pickup date and hour
     - Zone demand: trip counts by pickup zone and hour
-    - Trip summaries: average duration, distance, and fare by pickup zone
+    - Trip summaries: average duration, distance, and original fare by pickup zone
 7. Before analysis, the data needs to be profiled and any anomalies must be flagged and treated in the following manner:
     - Data falling outside of constraints of the month of January must be quarantined.
     - Records with a drop-off time before pick-up time must be quarantined.
@@ -34,9 +34,9 @@ The following rules apply throughout this project:
       ensure the double record of the same trip is treated as one when creating analytic insights.
       * Candidate pairs must be analyzed further to ensure they are a perfect match to their counterpart, meaning every 
       monetary component has the opposite sign.
-      * When a candidate pair is established, the positive counterpart only may be used in metrics like average fares and 
-      trip counts. When calculating total revenue, the pair needs to be used as one, meaning it will contribute to the count
-      as one trip with a total of 0 payment. These records cannot be excluded or quarantined due to the nature of the data.
+      * When a one-to-one pair passes all matching checks, the positive counterpart only may be used in metrics like average fares and 
+      trip counts. When calculating net recorded total amount, the pair needs to be used as one, meaning it will contribute to the count
+      as one trip with a total of 0 payment. Matched records remain eligible only if they pass the other quality rules.
       Since the trip truly happened, regardless of later being refunded, it shows live data of fares and trips.
       * Negative payments must be treated as possible adjustments/refunds, and they may only remain in the main data pull
       if they have an exact positive counterpart or flagged as "Dispute".

@@ -218,8 +218,8 @@ reverse versions. Normally, the payment type for a refund is the same as the ori
 data dictionary, there is a separate flag for disputes. To ensure that these refunds find their pairs if they exist, the only
 attribute that doesn't have to match is this specific column. 
 
-Out of 63,037 negative charge entries only 28,326 potential candidate pairs can be established. However, the remaining 34,711
-entries must be preserved in quarantine and excluded from the main metrics pending investigation.
+Out of 63,037 negative charge entries only 28,326 potential candidate pairs can be established. However, the remaining
+entries that do not have a "Dispute" label, must be preserved in quarantine and excluded from the main metrics pending investigation.
 They may be refunds from trips that happened before the month we are focusing on and may be a valid part of the data, 
 however, they must be first treated as unmatched negative amounts with unresolved explanations.
 
