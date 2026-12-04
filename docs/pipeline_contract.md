@@ -26,11 +26,16 @@ The following rules apply throughout this project:
 7. Before analysis, the data needs to be profiled and any anomalies must be flagged and treated in the following manner:
     - Data falling outside of constraints of the month of January must be quarantined.
     - Records with a drop-off time before pick-up time must be quarantined.
-    - Zero-duration trips must be quarantined.
+    - Zero-duration trips must be quarantined and retained for further investigation. They will not be part of the
+   main trip metrics.
     - Trips over 24h must be quarantined.
-    - The charge amounts need to be profiled, any negative charges need to be further analyzed and "treated".
+    - The charge amounts need to be profiled, any negative charges need to be further analyzed:
       * If a negative payment row has a positive counterpart that balances it out, the records may remain. However, they need to be paired to
       ensure the double record of the same trip is treated as one when creating analytic insights.
-      * Candidate pairs must be analyzed further to ensure they are a perfect match to their counterpart.
-      * Negative payments must be treated as possible adjustments/refunds.
+      * Candidate pairs must be analyzed further to ensure they are a perfect match to their counterpart, meaning every 
+      monetary component has the opposite sign.
+      * Negative payments must be treated as possible adjustments/refunds, and they may only remain in the main data pull
+      if they have an exact positive counterpart or flagged as "Dispute".
+      * The negative payment records that do not adhere to the rules set out above must be quarantined and treated as
+      negative records with unresolved explanations.
 

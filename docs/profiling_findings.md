@@ -172,8 +172,10 @@ and records with a pickup time that is not in January will be treated the same. 
 completely discarded, they will remain in a quarantine table.
 
 There are also trips that have a zero duration. As one can notice, this project did not mention deleting these
-records. Because the table contains canceled trips, the records may be used for further analytics, but it is
-important to note their presence when querying the final curated tables.
+records. Because the table contains canceled trips, these records may be the result of those, however, their
+exact source cannot be traced. That is why all zero-duration trips will be quarantined for a possible further examination,
+but will not be part of the main analytics data. Based on the data dictionary, there is a flag for voided trips. Inspecting
+the quarantined zero duration data for these flags is one of the further investigations.
 
 Normally, one expects a positive value to be assigned to any fare/payment attributes, however, this dataset also
 contains records of refunded trips which are saved with negative amounts. The last two rows of the table above
@@ -213,12 +215,18 @@ The next two checks examine the rows with negative total amounts. For a strict e
 when looking for payment-refund pairs, an exact match needed to be established. The only exception is the payment type attribute.
 For an exact pair to be found, every attribute needs to be the same, with any charge values being each others
 reverse versions. Normally, the payment type for a refund is the same as the original payment type, however, based on the 
-data dictionary, there is a separate flag for refunds. To ensure that these refunds find their pairs if they exist, the only
+data dictionary, there is a separate flag for disputes. To ensure that these refunds find their pairs if they exist, the only
 attribute that doesn't have to match is this specific column. 
 
-Out of 63,037 negative charge entries only 28,326 potential pairs can be established. However, the remaining 34,711
+Out of 63,037 negative charge entries only 28,326 potential candidate pairs can be established. However, the remaining 34,711
 entries cannot be excluded from the analytics, since these may be refunds from trips that happened before the month we are
-focusing on. These records are a valid part of the data and are part of the analytics. The established pairs need to
-be treated as one. When creating the analytic insights it is also important to remember the presence of the refunds.
+focusing on. These records may be a valid part of the data and may be a part of the analytics, however, they must be first treated
+as unmatched negative amounts with unresolved explanations.
+
+The established pairs need to be treated as one. When creating the analytic insights it is also important to remember the presence of the refunds.
 When calculating metrics, they cannot be treated as physical trips that happened during the month. The 28,326 potential pairs
-have to be treated as candidate pairs until the complete match is established.
+have to be treated as candidate pairs until the complete match is established. 
+
+It is important to note, that in this query ABS() is used to find candidate pairs. This does not guarantee that
+the monetary values of the pairs have opposite signs. To ensure the pairs adhere to the rules set out in the pipeline 
+contract, these pairs need to be analyzed further.
