@@ -1,6 +1,6 @@
 # NYC Yellow Taxi Trip Analytics: Pipeline contract
 
-**Status:** Draft - 0.1
+**Status:** Draft - 0.2
 
 **Project name:** NYC Yellow Taxi Trip Analytics
 
@@ -26,9 +26,11 @@ The following rules apply throughout this project:
 7. Before analysis, the data needs to be profiled and any anomalies must be flagged and treated in the following manner:
     - Data falling outside of constraints of the month of January must be quarantined.
     - Records with a drop-off time before pick-up time must be quarantined.
-    - Zero length trips must be quarantined.
+    - Zero-duration trips must be quarantined.
     - Trips over 24h must be quarantined.
     - The charge amounts need to be profiled, any negative charges need to be further analyzed and "treated".
       * If a negative payment row has a positive counterpart that balances it out, the records may remain. However, they need to be paired to
       ensure the double record of the same trip is treated as one when creating analytic insights.
+      * Candidate pairs must be analyzed further to ensure they are a perfect match to their counterpart.
+      * Negative payments must be treated as possible adjustments/refunds.
 

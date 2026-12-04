@@ -220,4 +220,5 @@ Out of 63,037 negative charge entries only 28,326 potential pairs can be establi
 entries cannot be excluded from the analytics, since these may be refunds from trips that happened before the month we are
 focusing on. These records are a valid part of the data and are part of the analytics. The established pairs need to
 be treated as one. When creating the analytic insights it is also important to remember the presence of the refunds.
-When calculating metrics, they cannot be treated as physical trips that happened during the month.
+When calculating metrics, they cannot be treated as physical trips that happened during the month. The 28,326 potential pairs
+have to be treated as candidate pairs until the complete match is established.
