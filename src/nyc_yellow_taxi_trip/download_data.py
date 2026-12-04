@@ -27,10 +27,10 @@ def download_tlc_data(trip_type: str, year: int, month: int, output_dir: Path) -
     download_file(url, output_dir / filename)
 
 
-def download_lookup_csv() -> None:
+def download_lookup_csv(output_dir: Path) -> None:
     url = "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
     filename = "taxi_zone_lookup.csv"
-    download_file(url, raw_data_dir / filename)
+    download_file(url, output_dir / filename)
 
 
 def download_file(url: str, destination: Path) -> None:
@@ -48,7 +48,7 @@ def download_file(url: str, destination: Path) -> None:
         with requests.get(url, stream=True, timeout=(10, 120)) as response:
             response.raise_for_status()
 
-            content_length = response.headers.get("content-length", 0)
+            content_length = response.headers.get("content-length")
             expected_size = int(content_length) if content_length is not None else None
             downloaded_size = 0
 
@@ -93,4 +93,4 @@ def download_file(url: str, destination: Path) -> None:
 
 def download_data() -> None:
     download_tlc_data(trip_type="yellow", year=2025, month=1, output_dir=raw_data_dir)
-    download_lookup_csv()
+    download_lookup_csv(ouput_dir=raw_data_dir)
