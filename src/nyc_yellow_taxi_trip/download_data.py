@@ -21,65 +21,74 @@ def download_tlc_data(trip_type: str, year: int, month: int, output_dir: Path) -
         output_dir (str): destination folder for the downloaded files
     """
 
-    ensure_dir(output_dir)
     filename = f"{trip_type}_tripdata_{year}-{month:02d}.parquet"
     url = f"https://d37ci6vzurychx.cloudfront.net/trip-data/{filename}"
-    file_path = Path(output_dir / filename)
 
-    if file_path.is_file():
-        logger.info(f"'{filename}' already exists and will not be overwritten. Skipping download.")
-        return
-
-    response = requests.get(url, stream=True)
-    try:
-        response.raise_for_status()  # Raises exception for HTTP errors
-
-        total_size = int(response.headers.get("content-length", 0))
-
-        logger.info(f"Downloading '{filename}' to '{output_dir}'")
-        with (
-            open(file_path, "wb") as f,
-            tqdm(total=total_size, unit="B", unit_scale=True, desc=filename) as pbar,
-        ):
-            for chunk in response.iter_content(chunk_size=1024 * 1024):
-                if chunk:
-                    f.write(chunk)
-                    pbar.update(len(chunk))
-        logger.info("Download completed successfully.")
-    except requests.exceptions.HTTPError as e:
-        if response.status_code == 404:
-            logger.info(f"'{filename}' does not exist. Skipping download.")
-        else:
-            logger.info(f"HTTP Error: {e}")
-    except Exception as e:
-        logger.info(f"An unexpected error occurred: {e}")
+    download_file(url, output_dir / filename)
 
 
 def download_lookup_csv() -> None:
     url = "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
     filename = "taxi_zone_lookup.csv"
-    file_path = raw_data_dir / filename
+    download_file(url, raw_data_dir / filename)
 
-    if file_path.is_file():
-        logger.info(f"'{filename}' already exists and will not be overwritten. Skipping download.")
+
+def download_file(url: str, destination: Path) -> None:
+    ensure_dir(destination.parent)
+
+    if destination.is_file():
+        logger.info(
+            f"'File already exists and will not be overwritten. Skipping download: {destination}"
+        )
         return
 
-    response = requests.get(url, stream=True)
+    partial_path = destination.with_name(destination.name + ".part")
+
     try:
-        response.raise_for_status()
-        logger.info(f"Downloading '{filename}' to '{raw_data_dir}'")
-        with open(file_path, "wb") as f:
-            for chunk in response.iter_content(chunk_size=1024):
-                if chunk:
-                    f.write(chunk)
-        logger.info("Download completed successfully.")
-    except requests.exceptions.HTTPError as e:
-        if response.status_code == 404:
-            logger.info(f"'{filename}' does not exist. Skipping download.")
-        else:
-            logger.info(f"HTTP Error: {e}")
-    except Exception as e:
-        logger.info(f"An unexpected error occurred: {e}")
+        with requests.get(url, stream=True, timeout=(10, 120)) as response:
+            response.raise_for_status()
+
+            content_length = response.headers.get("content-length", 0)
+            expected_size = int(content_length) if content_length is not None else None
+            downloaded_size = 0
+
+            with (
+                open(partial_path, "wb") as file,
+                tqdm(
+                    total=expected_size, unit="B", unit_scale=True, desc=destination.name
+                ) as progressbar,
+            ):
+                for chunk in response.iter_content(chunk_size=1024 * 1024):
+                    if not chunk:
+                        continue
+
+                    file.write(chunk)
+                    downloaded_size += len(chunk)
+                    progressbar.update(len(chunk))
+
+            # iter_content decodes compressed HTTP responses, whose
+            # Content-Length may describe the encoded size instead.
+
+            content_encoding = response.headers.get("Content-Encoding", "identity").lower()
+
+            if (
+                expected_size is not None
+                and content_encoding == "identity"
+                and downloaded_size != expected_size
+            ):
+                raise ValueError(
+                    f"Download size mismatch for {destination.name}:"
+                    f"Expected {expected_size} but got {downloaded_size} instead."
+                )
+
+            if downloaded_size == 0:
+                raise ValueError(f"Downloaded file is empty: {destination.name}")
+
+        partial_path.replace(destination)
+        logger.info(f"Download completed: {destination.name}")
+    except Exception:
+        partial_path.unlink(missing_ok=True)
+        raise
 
 
 def download_data() -> None:

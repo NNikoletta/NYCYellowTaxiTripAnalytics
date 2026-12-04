@@ -232,3 +232,15 @@ the monetary values of the pairs have opposite signs. To ensure the pairs adhere
 contract, these pairs need to be analyzed further.
 
 #### Finding data with "Dispute" label in the unmatched negative total amount entries
+
+While this check can be run together with the previous query, just for separation purposes it is handled as a 
+new unit. The results are the following:
+
+| check_name                       | result |
+|----------------------------------|--------|
+| unmatched_disputed_negative_rows | 20326  |
+
+One can see that out of the 34,711 unmatched negative amount rows 20,326 are labeled as disputed. Based on this,
+the remaining 14,385 entries will be quarantined.
+
+

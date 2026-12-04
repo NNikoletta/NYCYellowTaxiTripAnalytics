@@ -183,3 +183,57 @@ UNION ALL
 SELECT
     'number_of_duplicate_rows',
     (SELECT COUNT(*) FROM raw.trips) - (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM raw.trips) AS unique_trips);
+
+---------------------------------------------------
+---FINDING DATA WITH "DISPUTE" LABEL IN THE UNMATCHED NEGATIVE TOTAL AMOUNT ENTRIES
+---------------------------------------------------
+WITH grouped_records AS (
+    SELECT
+        VendorID,
+        tpep_pickup_datetime,
+        tpep_dropoff_datetime,
+        passenger_count,
+        trip_distance,
+        RatecodeID,
+        store_and_fwd_flag,
+        PULocationID,
+        DOLocationID,
+        ABS(CAST(fare_amount AS DECIMAL(18, 2))) AS fare_amount,
+        ABS(CAST(extra AS DECIMAL(18, 2))) AS extra,
+        ABS(CAST(mta_tax AS DECIMAL(18, 2))) AS mta_tax,
+        ABS(CAST(tip_amount AS DECIMAL(18, 2))) AS tip_amount,
+        ABS(CAST(tolls_amount AS DECIMAL(18, 2))) AS tolls_amount,
+        ABS(CAST(improvement_surcharge AS DECIMAL(18, 2))) AS improvement_surcharge,
+        ABS(CAST(total_amount AS DECIMAL(18, 2))) AS total_amount,
+        ABS(CAST(congestion_surcharge AS DECIMAL(18, 2))) AS congestion_surcharge,
+        ABS(CAST(Airport_fee AS DECIMAL(18, 2))) AS Airport_fee,
+        ABS(CAST(cbd_congestion_fee AS DECIMAL(18, 2))) AS cbd_congestion_fee,
+        COUNT_IF(total_amount > 0) AS positive_count,
+        COUNT_IF(total_amount < 0 AND payment_type = 4) AS disputed_negative_count
+    FROM (SELECT DISTINCT * FROM raw.trips)
+    GROUP BY
+        VendorID,
+        tpep_pickup_datetime,
+        tpep_dropoff_datetime,
+        passenger_count,
+        trip_distance,
+        RatecodeID,
+        store_and_fwd_flag,
+        PULocationID,
+        DOLocationID,
+        ABS(CAST(fare_amount AS DECIMAL(18, 2))),
+        ABS(CAST(extra AS DECIMAL(18, 2))),
+        ABS(CAST(mta_tax AS DECIMAL(18, 2))),
+        ABS(CAST(tip_amount AS DECIMAL(18, 2))),
+        ABS(CAST(tolls_amount AS DECIMAL(18, 2))),
+        ABS(CAST(improvement_surcharge AS DECIMAL(18, 2))),
+        ABS(CAST(total_amount AS DECIMAL(18, 2))),
+        ABS(CAST(congestion_surcharge AS DECIMAL(18, 2))),
+        ABS(CAST(Airport_fee AS DECIMAL(18, 2))),
+        ABS(CAST(cbd_congestion_fee AS DECIMAL(18, 2)))
+)
+SELECT
+    'unmatched_disputed_negative_rows' as check_name,
+    COALESCE(SUM(disputed_negative_count), 0) as result
+FROM grouped_records
+WHERE positive_count = 0;
