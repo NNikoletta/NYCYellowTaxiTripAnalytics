@@ -51,3 +51,6 @@ select = [
 include = ["src", "main.py"]
 pythonVersion = "3.12"
 typeCheckingMode = "standard"
+
+[tool.databricks.environment]
+environment_version = '6'

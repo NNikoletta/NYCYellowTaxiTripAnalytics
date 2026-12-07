@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS staging.trips (
+CREATE TABLE IF NOT EXISTS nyc_taxi.silver.trips (
     VendorID INTEGER NOT NULL,
     tpep_pickup_datetime TIMESTAMP NOT NULL,
     tpep_dropoff_datetime TIMESTAMP NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS staging.trips (
     CONSTRAINT fk_trips_do_lookup FOREIGN KEY (DOLocationID) REFERENCES staging.lookup (LocationID)
 );
 
-CREATE TABLE IF NOT EXISTS staging.lookup (
+CREATE TABLE IF NOT EXISTS nyc_taxi.silver.lookup (
     LocationID INTEGER NOT NULL,
     Borough STRING NOT NULL,
     Zone STRING NOT NULL,

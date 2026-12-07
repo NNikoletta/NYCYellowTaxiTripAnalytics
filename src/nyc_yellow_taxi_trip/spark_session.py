@@ -38,13 +38,13 @@ def run_spark_pipeline():
 
     migrations_path = sql_files_dir / "migrations"
     run_sql_file(spark=spark, path=migrations_path / "001_create_schemas.sql")
-    run_sql_file(spark=spark, path=migrations_path / "002_create_raw_tables.sql")
+    run_sql_file(spark=spark, path=migrations_path / "002_create_bronze_tables.sql")
 
-    trips_df.write.insertInto("raw.trips", overwrite=True)
-    lookup_df.write.insertInto("raw.lookup", overwrite=True)
+    trips_df.write.insertInto("nyc_taxi.bronze.trips", overwrite=True)
+    lookup_df.write.insertInto("nyc_taxi.bronze.lookup", overwrite=True)
 
     profiling_path = sql_files_dir / "profiling"
-    run_sql_file(spark=spark, path=profiling_path / "001_profile_raw_data.sql")
-    # run_sql_file(spark=spark, path=migrations_path / "003_create_staging_tables.sql")
+    run_sql_file(spark=spark, path=profiling_path / "001_profile_bronze_data.sql")
+    # run_sql_file(spark=spark, path=migrations_path / "003_create_silver_tables.sql")
 
     spark.stop()

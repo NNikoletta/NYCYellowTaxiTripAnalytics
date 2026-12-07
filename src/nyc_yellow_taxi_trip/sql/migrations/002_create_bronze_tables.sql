@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS raw.trips (
+CREATE TABLE IF NOT EXISTS nyc_taxi.bronze.trips (
     VendorID INTEGER,
     tpep_pickup_datetime TIMESTAMP,
     tpep_dropoff_datetime TIMESTAMP,
@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS raw.trips (
     cbd_congestion_fee DOUBLE
 );
 
-CREATE TABLE IF NOT EXISTS raw.lookup (
+CREATE TABLE IF NOT EXISTS nyc_taxi.bronze.lookup (
     LocationID STRING,
     Borough STRING,
     Zone STRING,
