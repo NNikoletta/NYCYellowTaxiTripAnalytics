@@ -3,6 +3,7 @@ import os
 import sys
 
 from nyc_yellow_taxi_trip.config import project_root, raw_data_dir, sql_files_dir
+from nyc_yellow_taxi_trip.sql_runner import run_sql_file
 
 os.environ["PYSPARK_PYTHON"] = sys.executable
 os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
@@ -47,17 +48,3 @@ def run_spark_pipeline():
     # run_sql_file(spark=spark, path=migrations_path / "003_create_staging_tables.sql")
 
     spark.stop()
-
-
-def run_sql_file(spark, path):
-    with open(path, encoding="utf-8") as f:
-        sql_content = f.read()
-
-    statements = [s.strip() for s in sql_content.split(";") if s.strip()]
-    for query in statements:
-        try:
-            result = spark.sql(query)
-            result.show()
-        except Exception as e:
-            logger.exception(f"Failed to run query: {query}")
-            raise e

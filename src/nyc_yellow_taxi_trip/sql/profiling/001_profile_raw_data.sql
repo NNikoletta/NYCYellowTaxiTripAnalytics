@@ -2,14 +2,14 @@
 ---ATTRIBUTES AND DATA TYPES
 ---------------------------------------------------
 ---Exploring the columns and their types in 'trips'
-DESCRIBE raw.trips;
+DESCRIBE nyc_taxi.bronze.trips;
 
-SELECT * FROM raw.trips limit 2;
+SELECT * FROM nyc_taxi.bronze.trips limit 2;
 
 ---Exploring the columns and their types in 'lookup'
-DESCRIBE raw.lookup;
+DESCRIBE nyc_taxi.bronze.lookup;
 
-SELECT * FROM raw.lookup limit 2;
+SELECT * FROM nyc_taxi.bronze.lookup limit 2;
 
 ---------------------------------------------------
 ---NULL CELLS
@@ -36,7 +36,7 @@ SELECT * FROM (
         COUNT_IF(congestion_surcharge IS NULL) AS congestion_surcharge,
         COUNT_IF(Airport_fee IS NULL) AS Airport_fee,
         COUNT_IF(cbd_congestion_fee IS NULL) AS cbd_congestion_fee
-    FROM raw.trips
+    FROM nyc_taxi.bronze.trips
 )
 UNPIVOT(
     null_count FOR attribute_name IN (
@@ -52,7 +52,7 @@ SELECT * FROM (
         COUNT_IF(Borough IS NULL) AS Borough,
         COUNT_IF(Zone IS NULL) AS Zone,
         COUNT_IF(service_zone IS NULL) AS service_zone
-    FROM raw.lookup
+    FROM nyc_taxi.bronze.lookup
 )
 UNPIVOT(
     null_count FOR attribute_name IN (
@@ -66,7 +66,7 @@ UNPIVOT(
 SELECT
     COUNT(*) AS number_of_rows,
     COUNT(DISTINCT(LocationID)) AS number_of_unique_ids
-FROM raw.lookup;
+FROM nyc_taxi.bronze.lookup;
 
 ---------------------------------------------------
 ---ANOMALIES
@@ -74,7 +74,7 @@ FROM raw.lookup;
 SELECT
     "dropoff_before_pickup" AS check_name,
     COUNT(*) AS invalid_row_count
-FROM raw.trips
+FROM nyc_taxi.bronze.trips
 WHERE tpep_dropoff_datetime < tpep_pickup_datetime
 
 UNION ALL
@@ -82,7 +82,7 @@ UNION ALL
 SELECT
     "outside_of_month",
     COUNT(*)
-FROM raw.trips
+FROM nyc_taxi.bronze.trips
 WHERE tpep_pickup_datetime < '2025-01-01' OR tpep_pickup_datetime >= '2025-02-01'
 
 UNION ALL
@@ -90,7 +90,7 @@ UNION ALL
 SELECT
     "trip_over_24h",
     COUNT(*)
-FROM raw.trips
+FROM nyc_taxi.bronze.trips
 WHERE tpep_dropoff_datetime > tpep_pickup_datetime + INTERVAL 24 HOURS
 
 UNION ALL
@@ -98,7 +98,7 @@ UNION ALL
 SELECT
     "zero_duration_trips",
     COUNT(*)
-FROM raw.trips
+FROM nyc_taxi.bronze.trips
 WHERE tpep_pickup_datetime == tpep_dropoff_datetime
 
 UNION ALL
@@ -106,7 +106,7 @@ UNION ALL
 SELECT
     "negative_total_amount",
     COUNT(*)
-FROM raw.trips
+FROM nyc_taxi.bronze.trips
 WHERE total_amount < 0
 
 UNION ALL
@@ -114,7 +114,7 @@ UNION ALL
 SELECT
     "negative_credit_card_charge",
     COUNT(*)
-FROM raw.trips
+FROM nyc_taxi.bronze.trips
 WHERE total_amount < 0 AND payment_type == 1;
 
 ---------------------------------------------------
@@ -143,7 +143,7 @@ WITH grouped_records AS (
         ABS(CAST(cbd_congestion_fee AS DECIMAL(18, 2))) AS cbd_congestion_fee,
         COUNT_IF(total_amount < 0) AS negative_count,
         COUNT_IF(total_amount > 0) AS positive_count
-    FROM (SELECT DISTINCT * FROM raw.trips)
+    FROM (SELECT DISTINCT * FROM nyc_taxi.bronze.trips)
     GROUP BY
         VendorID,
         tpep_pickup_datetime,
@@ -175,14 +175,14 @@ UNION ALL
 SELECT
     "negative_total_amount_no_duplicates",
     COUNT(*)
-FROM (SELECT DISTINCT * FROM raw.trips)
+FROM (SELECT DISTINCT * FROM nyc_taxi.bronze.trips)
 WHERE total_amount < 0
 
 UNION ALL
 
 SELECT
     'number_of_duplicate_rows',
-    (SELECT COUNT(*) FROM raw.trips) - (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM raw.trips) AS unique_trips);
+    (SELECT COUNT(*) FROM nyc_taxi.bronze.trips) - (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM nyc_taxi.bronze.trips) AS unique_trips);
 
 ---------------------------------------------------
 ---FINDING DATA WITH "DISPUTE" LABEL IN THE UNMATCHED NEGATIVE TOTAL AMOUNT ENTRIES
@@ -210,7 +210,7 @@ WITH grouped_records AS (
         ABS(CAST(cbd_congestion_fee AS DECIMAL(18, 2))) AS cbd_congestion_fee,
         COUNT_IF(total_amount > 0) AS positive_count,
         COUNT_IF(total_amount < 0 AND payment_type = 4) AS disputed_negative_count
-    FROM (SELECT DISTINCT * FROM raw.trips)
+    FROM (SELECT DISTINCT * FROM nyc_taxi.bronze.trips)
     GROUP BY
         VendorID,
         tpep_pickup_datetime,
