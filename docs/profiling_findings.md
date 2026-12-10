@@ -8,9 +8,9 @@
 
 This file intends to document the findings of all the profiling queries that can be found in '[sql/profiling](https://github.com/NNikoletta/NYCYellowTaxiTripAnalytics/blob/master/docs/profiling_findings.md)'
 
-## 1. 001_profile_raw_data.sql
+## 1. 001_profile_bronze_data.sql
 
-To step into the next phase of the project, which is creating the staging tables, the raw data needs to be profiled to
+To step into the next phase of the project, which is creating the staging/silver tables, the raw/bronze data needs to be profiled to
 gain complete understanding of it.
 
 ### Attributes and data types

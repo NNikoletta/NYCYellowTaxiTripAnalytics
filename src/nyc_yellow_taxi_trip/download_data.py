@@ -93,4 +93,4 @@ def download_file(url: str, destination: Path) -> None:
 
 def download_data() -> None:
     download_tlc_data(trip_type="yellow", year=2025, month=1, output_dir=raw_data_dir)
-    download_lookup_csv(ouput_dir=raw_data_dir)
+    download_lookup_csv(output_dir=raw_data_dir)

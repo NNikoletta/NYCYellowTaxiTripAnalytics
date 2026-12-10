@@ -5,4 +5,4 @@ January 2025 Yellow Taxi trip records in Parquet along with the Taxi Zone Lookup
 
 ## Project Status
 
-The project is in its initial stages that focus on setting up the environment and acquiring the data.
+The ingestion and profiling of bronze data has been completed and the project's main focus is the creation of the next (silver) data level.

@@ -20,8 +20,8 @@ CREATE TABLE IF NOT EXISTS nyc_taxi.silver.trips (
     Airport_fee DOUBLE,
     cbd_congestion_fee DOUBLE,
 
-    CONSTRAINT fk_trips_pu_lookup FOREIGN KEY (PULocationID) REFERENCES staging.lookup (LocationID),
-    CONSTRAINT fk_trips_do_lookup FOREIGN KEY (DOLocationID) REFERENCES staging.lookup (LocationID)
+    CONSTRAINT fk_trips_pu_lookup FOREIGN KEY (PULocationID) REFERENCES nyc_taxi.silver.lookup (LocationID),
+    CONSTRAINT fk_trips_do_lookup FOREIGN KEY (DOLocationID) REFERENCES nyc_taxi.silver.lookup (LocationID)
 );
 
 CREATE TABLE IF NOT EXISTS nyc_taxi.silver.lookup (
